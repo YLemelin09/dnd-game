@@ -1,0 +1,40 @@
+# Registered Commands
+
+This file lists the engine's top-level commands and their current script/entrypoint mappings.
+
+## Command Map
+- `begin session` -> `py scripts/begin_session.py`
+  - Safely initializes a new ACTIVE session (no story/time advance).
+- `end session` -> `py scripts/end_session.py`
+  - Finalizes the latest session, reconciles/appends summaries, snapshots, and updates indexes.
+- `art sync` -> `py scripts/art_sync.py`
+  - Scans entity folders and marks art `rendered` when referenced PNG files exist.
+- `backfill art` -> `py scripts/backfill_art.py`
+  - `py scripts/backfill_art.py --session N` (list-only default / dry-run style behavior; no changes)
+  - `py scripts/backfill_art.py --session N --one` (copy one prompt to clipboard)
+  - `py scripts/backfill_art.py --session N --all` (interactive confirm for each suggestion)
+- `validate` -> `doc-only` (no `validate.py` script currently)
+  - See `commands/validate.md` and `canon/validator.md`
+
+## Planned / Not Yet Implemented (Script Entry Not Present)
+- `repair indexes` -> planned / not yet implemented as a standalone script
+  - Refer to `canon/validator.md` repair procedure documentation.
+- `reconcile current session` -> planned / not yet implemented as a standalone script
+  - Refer to `canon/validator.md` reconcile procedure documentation.
+
+## Other Top-Level Commands (Workflow/Agent Driven)
+- `status` -> no dedicated script listed here (read current canon state, e.g. `canon/character.json`, `canon/time.json`)
+- `level up` -> agent/workflow-driven (Character Builder), no standalone script listed here
+
+See detailed command docs in `commands/*`.
+
+## Art Prompt Behavior (Interrupt-Driven)
+- Art prompts are not auto-copied in background tasks.
+- Gameplay agents should mark art as `suggested` and show an `ART SUGGESTION`.
+- Run `py scripts/art_copy.py --entity "<entity-id>"` only after explicit user acceptance.
+
+Rules:
+- No queue file.
+- No bulk prompt dumps.
+- Prompt text is never printed in chat.
+- No background prompt-copy execution without explicit user action.

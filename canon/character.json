@@ -1,0 +1,66 @@
+{
+  "name": "Vaelor",
+  "race": "Human",
+  "level": 2,
+  "class": "Unawakened",
+  "hp": 19,
+  "ac": 12,
+  "proficiency_bonus": 2,
+  "gold_sp": 19,
+  "inventory": [
+    "worn blade",
+    "tattered cloak",
+    "simple meal",
+    "bloodstained scrap (crescent & dagger)"
+  ],
+  "location": "Resistance base (Greyhaven cellar)",
+  "bloodline": {
+    "exists": true,
+    "awakened": false,
+    "strength": "dormant",
+    "origin": "unknown",
+    "abilities_locked": true
+  },
+  "conditions": [],
+  "reputation": { "global": 0, "factions": {}, "npcs": {} },
+  "flags": { "being_watched": false, "bloodline_rumors": false, "faction_interest": {}, "notes": [] },
+  "combat_state": { "active": false, "round": 0, "initiative_order": [], "participants": [] },
+  "companions": [],
+  "spell_slots": {},
+  "subclass": null,
+  "domain": null,
+  "cantrips": [],
+  "prepared_spells": [],
+  "known_spells": [],
+  "features": [],
+  "feats": [],
+  "regency": {
+    "points": 0,
+    "holdings": [],
+    "locked": true
+  },
+  "progression": {
+    "mode": "milestone",
+    "milestones_completed": [
+      "survive first real danger/combat",
+      "first clear bloodline sign"
+    ],
+    "milestones_pending": [],
+    "next_level_requirements": { "required": 2, "progress": 1 },
+    "class_leans": {
+      "fighter": 0.5,
+      "rogue": 1.0,
+      "warlock": 0,
+      "sorcerer": 0,
+      "ranger": 0.5,
+      "cleric": 3.0,
+      "bard": 0.5,
+      "paladin": 0,
+      "wizard": 0
+    },
+    "level_history": [
+      {"level": 1, "date": "2026-02-23"},
+      {"level": 2, "date": "2026-02-23"}
+    ]
+  }
+}

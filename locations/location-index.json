@@ -1,0 +1,29 @@
+{
+  "locations": [
+    {
+      "id": "greyhaven-outskirts",
+      "name": "Greyhaven Outskirts",
+      "discovered": true
+    },
+    {
+      "id": "tanners-shack",
+      "name": "Tanner's Shack (back)",
+      "discovered": true
+    },
+    {
+      "id": "the-crooked-lantern",
+      "name": "The Crooked Lantern (tavern)",
+      "discovered": true
+    },
+    {
+      "id": "resistance-cellar",
+      "name": "Resistance Cellar (hidden base)",
+      "discovered": true,
+      "art": {
+        "image_id": "img-resistance-cellar-view",
+        "path": "locations/resistance-cellar/resistance-cellar-view.png",
+        "status": "copied"
+      }
+    }
+  ]
+}

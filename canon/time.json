@@ -1,0 +1,18 @@
+{
+  "current_day": 0,
+  "current_hour": "00:00",
+  "scene_counter": 0,
+  "session_number": 1,
+  "active_session_number": 2,
+  "last_finalized_session_number": 1,
+  "session_status": "active",
+  "last_updated_utc": "2026-02-24T19:33:07Z",
+  "domain_turn": 0,
+  "runtime": {
+    "active_session_number": 2,
+    "active_session_file": "002-session.md",
+    "session_status": "active",
+    "session_started_at": "2026-02-24T19:33:07Z",
+    "last_updated_utc": "2026-02-24T19:33:07Z"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "tone": "dark fantasy, horror",
+  "start": "Vaelor survives an execution in Greyhaven",
+  "vaelor_ruler": false,
+  "bloodline": {
+    "exists": true,
+    "awakened": false,
+    "origin": "unknown",
+    "discovery": "story-driven"
+  },
+  "companions": {
+    "party_is_solo": false,
+    "appearance": "organic",
+    "can_come_and_go": true
+  },
+  "factions": {
+    "resistance": {
+      "name": "Unnamed local resistance cell",
+      "known_from": "Session 001 (hidden cellar, Mirelle, Garrik)",
+      "status": "active"
+    },
+    "city_guard": {
+      "name": "Greyhaven City Guard",
+      "status": "on_high_alert"
+    }
+  },
+  "rumors": [
+    "crescent-and-dagger sigil associated with a shadowy group (found on bloodstained scrap)",
+    "Vaelor was saved by a shadowy figure (unknown identity)"
+  ],
+  "art_pipeline": {
+    "immediate_generation": true,
+    "queue_mode": "disabled",
+    "recent_prompt_copies": [
+      {
+        "image_id": "img-garrik-portrait",
+        "entity": "garrik",
+        "path": "npcs/garrik/garrik-portrait.png",
+        "status": "copied",
+        "updated_at": "2026-02-24"
+      },
+      {
+        "image_id": "img-mirelle-portrait",
+        "entity": "mirelle",
+        "path": "npcs/mirelle/mirelle-portrait.png",
+        "status": "copied",
+        "updated_at": "2026-02-24"
+      },
+      {
+        "image_id": "img-resistance-cellar-view",
+        "entity": "resistance-cellar",
+        "path": "locations/resistance-cellar/resistance-cellar-view.png",
+        "status": "copied",
+        "updated_at": "2026-02-24"
+      }
+    ]
+  }
+}

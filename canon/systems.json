@@ -1,0 +1,73 @@
+{
+  "dice_conventions": {
+    "checks": "d20",
+    "advantage_disadvantage": true,
+    "dc_bands": ["easy", "moderate", "hard", "deadly"]
+  },
+  "bookkeeping": {
+    "gold_unit": "silver pieces",
+    "inventory_type": "list",
+    "conditions": ["wounded", "exhausted", "cursed", "blinded", "charmed"]
+  },
+  "companion_system": {
+    "fields": ["loyalty", "trust", "respect", "fear"],
+    "hidden_agenda_marker": true
+  },
+  "progression": {
+    "mode": "milestone",
+    "tracks": [
+      "character_level",
+      "bloodline_awakening",
+      "class_crystallization"
+    ],
+    "hp_increase": "average",
+    "leveling_curve": {
+      "max_per_session": 1,
+      "milestones_required": [1,2,3,3]
+    },
+    "level_up_protocol": {
+      "decision_mode": true,
+      "fields": ["subclass","domain","cantrips","prepared_spells","known_spells","features","feats"]
+    },
+    "definitions": {
+      "character_level": "general competence gained through milestones; not automatically tied to bloodline or class.",
+      "bloodline_awakening": "separate narrative state triggered only by vivid supernatural events; milestones alone do not awaken.",
+      "class_crystallization": "choosing a D&D class/subclass based on lean dominance plus explicit narrative commitment; must occur by level 3 (4 latest)."
+    }
+  },
+  "birthright_rules": {
+    "theme": "Birthright-inspired dark fantasy + horror",
+    "bloodlines": {
+      "exists": true,
+      "origin": "unknown",
+      "awakening": "gradual",
+      "abilities_locked": true,
+      "bloodtheft": "world risk concept"
+    },
+    "domains_and_rulership": {
+      "vaelor_ruler": false,
+      "domain_play": "introduced later",
+      "domain_turns_start": "once rulership/holdings exist"
+    },
+    "holdings_types": ["province", "guild", "temple", "source"],
+    "regency": {
+      "exists": true,
+      "points": 0,
+      "locked_until": "recognized authority/holding"
+    },
+    "politics": {
+      "factions_and_reputation_matter": true,
+      "social_consequences_tracked": true
+    }
+  },
+  "class_system": {
+    "starting_class": "Unawakened",
+    "supported_initial_classes": [
+      "Fighter", "Rogue", "Warlock", "Sorcerer", "Ranger", "Cleric", "Wizard", "Bard", "Paladin"
+    ],
+    "class_leans": "tracked numeric scores",
+    "crystallization_rule": "offer choice when 1–2 leans dominate across multiple scenes OR at level 3 at latest",
+    "hp_method": "average unless player requests rolling",
+    "spellcasting": "no spell slots until a spellcasting class is chosen; bloodline abilities are separate"
+  }
+}

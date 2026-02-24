@@ -1,0 +1,24 @@
+{
+  "npcs": [
+    {
+      "id": "garrik",
+      "name": "Garrik",
+      "discovered": true,
+      "art": {
+        "image_id": "img-garrik-portrait",
+        "path": "npcs/garrik/garrik-portrait.png",
+        "status": "copied"
+      }
+    },
+    {
+      "id": "mirelle",
+      "name": "Mirelle",
+      "discovered": true,
+      "art": {
+        "image_id": "img-mirelle-portrait",
+        "path": "npcs/mirelle/mirelle-portrait.png",
+        "status": "copied"
+      }
+    }
+  ]
+}
