@@ -2,6 +2,8 @@
 
 Primary workflow (no prompt text printed):
     py scripts/art_copy.py --entity garrik
+    py scripts/art_copy.py --entity encounter:ruined-keep/ambush-north --type map-hex
+    py scripts/art_copy.py --entity monster:ghoul-pack --type monster
 
 The script will:
 1. Infer entity type/path from local campaign files.
@@ -221,19 +223,67 @@ def detect_special_entity(entity: str) -> ArtSpec | None:
             prompt_context=f"Combat encounter with unique enemies at {slug_to_title(location_id)}.",
             location_id=location_id,
         )
+    if entity.startswith("monster:"):
+        monster_id = entity.split(":", 1)[1].strip()
+        if not monster_id:
+            return None
+        return ArtSpec(
+            entity_key=entity,
+            entity_id=monster_id,
+            kind="monster",
+            label=f"Monster {slug_to_title(monster_id)}",
+            file_path=f"monsters/{monster_id}/{monster_id}.png",
+            file_name=f"{monster_id}.png",
+            size="1024x1024",
+            image_id=f"img-monster-{monster_id}",
+            art_field_label="Render",
+            prompt_context=f"Monster or enemy group render for {slug_to_title(monster_id)} in a dark fantasy RPG.",
+        )
     return None
 
 
-def resolve_art_spec(entity: str) -> ArtSpec:
+def apply_type_override(spec: ArtSpec, art_type: str | None) -> ArtSpec:
+    if not art_type:
+        return spec
+    if art_type == "portrait":
+        if spec.kind != "npc":
+            raise SystemExit("--type portrait is only valid for NPC entities.")
+        return spec
+    if art_type == "location-view":
+        if spec.kind != "location":
+            raise SystemExit("--type location-view is only valid for location entities.")
+        return spec
+    if art_type == "monster":
+        if spec.kind != "monster":
+            raise SystemExit("--type monster is only valid with entity form monster:<monster-id>.")
+        return spec
+    if art_type == "map-hex":
+        if spec.kind != "encounter":
+            raise SystemExit("--type map-hex is only valid with entity form encounter:<location-id>/<encounter-id>.")
+        spec.kind = "encounter-map-hex"
+        spec.file_name = f"{spec.entity_id}-map-hex.png"
+        spec.file_path = f"encounters/{spec.entity_id}/{spec.file_name}"
+        spec.size = "1536x1536"
+        spec.image_id = f"img-{spec.entity_id}-map-hex"
+        spec.art_field_label = "Map"
+        spec.prompt_context = (
+            f"Top-down tactical battle map at {slug_to_title(spec.location_id or 'unknown location')}; "
+            "clear terrain features and movement lanes with visible hex overlay."
+        )
+        return spec
+    raise SystemExit(f"Unsupported --type value: {art_type}")
+
+
+def resolve_art_spec(entity: str, art_type: str | None = None) -> ArtSpec:
     special = detect_special_entity(entity)
     if special:
-        return special
+        return apply_type_override(special, art_type)
     regular = detect_regular_entity(entity)
     if regular:
-        return regular
+        return apply_type_override(regular, art_type)
     raise SystemExit(
         f"Could not resolve entity '{entity}'. Use an existing npc/location/item id or "
-        "special forms bloodline:<event-id> / encounter:<location-id>/<encounter-id>."
+        "special forms bloodline:<event-id> / encounter:<location-id>/<encounter-id> / monster:<monster-id>."
     )
 
 
@@ -261,6 +311,16 @@ def generate_internal_prompt(spec: ArtSpec) -> str:
         return (
             f"Supernatural bloodline manifestation: {spec.label}. {spec.prompt_context}. Emphasize eerie magical energy, "
             f"{base_style}."
+        ).strip()
+    if spec.kind == "monster":
+        return (
+            f"Monster or enemy group render for {spec.label}. {spec.prompt_context}. Readable silhouette and anatomy, "
+            f"{base_style}."
+        ).strip()
+    if spec.kind == "encounter-map-hex":
+        return (
+            f"Top-down tactical battle map for {spec.label}. {spec.prompt_context}. Playable layout, clear terrain contrast, "
+            "hex overlay visible, no labels, no text, no UI."
         ).strip()
     return (
         f"Combat encounter scene for {spec.label}. {spec.prompt_context}. Show unique enemies and tactical environment, "
@@ -463,6 +523,11 @@ def main() -> None:
         ),
     )
     parser.add_argument("--label", help="Entity label associated with the prompt")
+    parser.add_argument(
+        "--type",
+        choices=["portrait", "location-view", "map-hex", "monster"],
+        help="Art output type override for compatible entities.",
+    )
     parser.add_argument("--file-path", help="Expected output file path")
     parser.add_argument("--size", help="Suggested image size")
     parser.add_argument("--session", type=int, help="Session number for canon metadata")
@@ -472,7 +537,7 @@ def main() -> None:
 
     spec: ArtSpec | None = None
     if args.entity:
-        spec = resolve_art_spec(args.entity)
+        spec = resolve_art_spec(args.entity, args.type)
         args.label = args.label or spec.label
         args.file_path = args.file_path or spec.file_path
         args.size = args.size or spec.size
