@@ -1,0 +1,181 @@
+{
+  "character": {
+    "name": "Vaelor",
+    "race": "Human",
+    "level": 2,
+    "class": "Unawakened",
+    "hp": 19,
+    "ac": 12,
+    "proficiency_bonus": 2,
+    "gold_sp": 19,
+    "inventory": [
+      "worn blade",
+      "tattered cloak",
+      "simple meal",
+      "bloodstained scrap (crescent & dagger)"
+    ],
+    "location": "Resistance base (Greyhaven cellar)",
+    "bloodline": {
+      "exists": true,
+      "awakened": false,
+      "strength": "dormant",
+      "origin": "unknown",
+      "abilities_locked": true
+    },
+    "conditions": [],
+    "reputation": {
+      "global": 0,
+      "factions": {},
+      "npcs": {}
+    },
+    "flags": {
+      "being_watched": false,
+      "bloodline_rumors": false,
+      "faction_interest": {},
+      "notes": []
+    },
+    "combat_state": {
+      "active": false,
+      "round": 0,
+      "initiative_order": [],
+      "participants": []
+    },
+    "companions": [],
+    "spell_slots": {},
+    "subclass": null,
+    "domain": null,
+    "cantrips": [],
+    "prepared_spells": [],
+    "known_spells": [],
+    "features": [],
+    "feats": [],
+    "regency": {
+      "points": 0,
+      "holdings": [],
+      "locked": true
+    },
+    "progression": {
+      "mode": "milestone",
+      "milestones_completed": [
+        "survive first real danger/combat",
+        "first clear bloodline sign"
+      ],
+      "milestones_pending": [],
+      "next_level_requirements": {
+        "required": 2,
+        "progress": 1
+      },
+      "class_leans": {
+        "fighter": 0.5,
+        "rogue": 1.0,
+        "warlock": 0,
+        "sorcerer": 0,
+        "ranger": 0.5,
+        "cleric": 3.0,
+        "bard": 0.5,
+        "paladin": 0,
+        "wizard": 0
+      },
+      "level_history": [
+        {
+          "level": 1,
+          "date": "2026-02-23"
+        },
+        {
+          "level": 2,
+          "date": "2026-02-23"
+        }
+      ]
+    }
+  },
+  "world": {
+    "tone": "dark fantasy, horror",
+    "start": "Vaelor survives an execution in Greyhaven",
+    "vaelor_ruler": false,
+    "bloodline": {
+      "exists": true,
+      "awakened": false,
+      "origin": "unknown",
+      "discovery": "story-driven"
+    },
+    "companions": {
+      "party_is_solo": false,
+      "appearance": "organic",
+      "can_come_and_go": true
+    },
+    "factions": {
+      "resistance": {
+        "name": "Unnamed local resistance cell",
+        "known_from": "Session 001 (hidden cellar, Mirelle, Garrik)",
+        "status": "active"
+      },
+      "city_guard": {
+        "name": "Greyhaven City Guard",
+        "status": "on_high_alert"
+      }
+    },
+    "rumors": [
+      "crescent-and-dagger sigil associated with a shadowy group (found on bloodstained scrap)",
+      "Vaelor was saved by a shadowy figure (unknown identity)"
+    ],
+    "art_pipeline": {
+      "immediate_generation": true,
+      "queue_mode": "disabled",
+      "recent_prompt_copies": [
+        {
+          "image_id": "img-garrik-portrait",
+          "entity": "garrik",
+          "path": "npcs/garrik/garrik-portrait.png",
+          "status": "copied",
+          "updated_at": "2026-02-24"
+        },
+        {
+          "image_id": "img-mirelle-portrait",
+          "entity": "mirelle",
+          "path": "npcs/mirelle/mirelle-portrait.png",
+          "status": "copied",
+          "updated_at": "2026-02-24"
+        },
+        {
+          "image_id": "img-resistance-cellar-view",
+          "entity": "resistance-cellar",
+          "path": "locations/resistance-cellar/resistance-cellar-view.png",
+          "status": "copied",
+          "updated_at": "2026-02-24"
+        },
+        {
+          "image_id": "img-tomas-portrait",
+          "entity": "tomas",
+          "path": "npcs/tomas/tomas-portrait.png",
+          "status": "copied",
+          "updated_at": "2026-02-24"
+        },
+        {
+          "image_id": "img-elira-portrait",
+          "entity": "elira",
+          "path": "npcs/elira/elira-portrait.png",
+          "status": "copied",
+          "updated_at": "2026-02-24"
+        }
+      ]
+    }
+  },
+  "time": {
+    "current_day": 0,
+    "current_hour": "00:00",
+    "scene_counter": 0,
+    "session_number": 1,
+    "active_session_number": 2,
+    "last_finalized_session_number": 1,
+    "session_status": "active",
+    "last_updated_utc": "2026-02-24T23:58:06Z",
+    "domain_turn": 0,
+    "runtime": {
+      "active_session_number": 2,
+      "active_session_file": "002-session.md",
+      "session_status": "active",
+      "session_started_at": "2026-02-24T19:33:07Z",
+      "last_updated_utc": "2026-02-24T23:58:06Z"
+    }
+  }
+}

@@ -48,6 +48,12 @@ def write_text(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def append_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="") as f:
+        f.write(text)
+
+
 def read_json(path: Path) -> dict[str, Any]:
     try:
         data = json.loads(read_text(path))
@@ -102,12 +108,44 @@ def ensure_active_session_file() -> SessionSelection:
     next_num = 1 if latest is None else latest[0] + 1
     path = SESSIONS / f"{next_num:03d}-session.md"
     if not path.exists():
-        content = f"# Session {next_num:03d}: {now}\nStatus: ACTIVE\n\n---\n\n"
+        content = (
+            f"# Session {next_num:03d}: {now}\n"
+            "Status: ACTIVE\n\n"
+            "---\n\n"
+            f"### Scene 1 — Session Start ({now})\n"
+            "- Session initialized.\n"
+            "- Awaiting first player action.\n"
+            "Entities touched: none\n"
+            "Dice: none\n"
+            "Mechanical deltas: none\n"
+            "Canon deltas to apply: none\n\n"
+        )
         write_text(path, content)
         return SessionSelection(number=next_num, path=path, created=True, timestamp=now)
 
     # If the file somehow exists already, do not overwrite it.
     return SessionSelection(number=next_num, path=path, created=False, timestamp=now)
+
+
+def ensure_initial_scene_placeholder(path: Path, timestamp: str) -> None:
+    """Ensure the active session file is not left empty of scene blocks."""
+    if not path.exists():
+        return
+    text = read_text(path)
+    if re.search(r"(?m)^###\s+Scene\s+\d+\s+—", text):
+        return
+    append_text(
+        path,
+        (
+            f"\n### Scene 1 — Session Start ({timestamp})\n"
+            "- Session initialized.\n"
+            "- Awaiting first player action.\n"
+            "Entities touched: none\n"
+            "Dice: none\n"
+            "Mechanical deltas: none\n"
+            "Canon deltas to apply: none\n"
+        ),
+    )
 
 
 def normalize_art_status(status: str) -> str:
@@ -281,6 +319,7 @@ def main() -> None:
     _ = world, timeline  # validated, not otherwise needed here
 
     selection = ensure_active_session_file()
+    ensure_initial_scene_placeholder(selection.path, selection.timestamp)
 
     art_updated, missing_art = sync_entity_art_statuses()
     update_index_statuses_from_files()

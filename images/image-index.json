@@ -4,7 +4,7 @@
       "id": "img-garrik-portrait",
       "entity": "garrik",
       "path": "npcs/garrik/garrik-portrait.png",
-      "status": "copied",
+      "status": "rendered",
       "kind": "npc",
       "updated_at": "2026-02-24"
     },
@@ -12,7 +12,7 @@
       "id": "img-mirelle-portrait",
       "entity": "mirelle",
       "path": "npcs/mirelle/mirelle-portrait.png",
-      "status": "copied",
+      "status": "rendered",
       "kind": "npc",
       "updated_at": "2026-02-24"
     },
@@ -20,8 +20,24 @@
       "id": "img-resistance-cellar-view",
       "entity": "resistance-cellar",
       "path": "locations/resistance-cellar/resistance-cellar-view.png",
-      "status": "copied",
+      "status": "rendered",
       "kind": "location",
+      "updated_at": "2026-02-24"
+    },
+    {
+      "id": "img-tomas-portrait",
+      "entity": "tomas",
+      "path": "npcs/tomas/tomas-portrait.png",
+      "status": "copied",
+      "kind": "npc",
+      "updated_at": "2026-02-24"
+    },
+    {
+      "id": "img-elira-portrait",
+      "entity": "elira",
+      "path": "npcs/elira/elira-portrait.png",
+      "status": "copied",
+      "kind": "npc",
       "updated_at": "2026-02-24"
     }
   ]

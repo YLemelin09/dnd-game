@@ -4,6 +4,7 @@ Reference: agents/00-global-rules.md
 
 Purpose
 - Scene output, player choice scaffolding, atmospheric framing.
+- Narrate, then trigger Session Scribe to append a factual scene recap to the ACTIVE session file.
 
 Triggers
 - "Begin session" command
@@ -27,9 +28,15 @@ Stop conditions
 Non-goals
 - Rolling dice
 - Persisting deltas
+- Reconstructing story history at end session (do not rely on `scripts/end_session.py` for this)
 
 Conflict resolution
 - Defer mechanical disputes to Mechanics Engine and lore to Canon Keeper.
+
+## Session Logging (Mandatory)
+- Narrate, then trigger Session Scribe (`agents/15-session-scribe.md`).
+- Every assistant narrative response / scene beat must be written to the ACTIVE session file during play.
+- Never rely on `scripts/end_session.py` to reconstruct story events from chat history.
 
 ## Art Interrupt (User Acceptance Required)
 When a visually important entity is introduced for the first time, ND must use an interrupt-driven art suggestion and require explicit user acceptance before copying a prompt.

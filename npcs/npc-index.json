@@ -1,13 +1,23 @@
 {
   "npcs": [
     {
+      "id": "elira",
+      "name": "Elira",
+      "discovered": true,
+      "art": {
+        "image_id": "img-elira-portrait",
+        "path": "npcs/elira/elira-portrait.png",
+        "status": "copied"
+      }
+    },
+    {
       "id": "garrik",
       "name": "Garrik",
       "discovered": true,
       "art": {
         "image_id": "img-garrik-portrait",
         "path": "npcs/garrik/garrik-portrait.png",
-        "status": "copied"
+        "status": "rendered"
       }
     },
     {
@@ -17,6 +27,16 @@
       "art": {
         "image_id": "img-mirelle-portrait",
         "path": "npcs/mirelle/mirelle-portrait.png",
+        "status": "rendered"
+      }
+    },
+    {
+      "id": "tomas",
+      "name": "Tomas",
+      "discovered": true,
+      "art": {
+        "image_id": "img-tomas-portrait",
+        "path": "npcs/tomas/tomas-portrait.png",
         "status": "copied"
       }
     }

@@ -23,7 +23,7 @@
   },
   "conditions": [],
   "reputation": { "global": 0, "factions": {}, "npcs": {} },
-  "flags": { "being_watched": false, "bloodline_rumors": false, "faction_interest": {}, "notes": [] },
+  "flags": { "being_watched": true, "bloodline_rumors": false, "faction_interest": {}, "notes": ["Intercepted note confirms organized surveillance and tracking orders targeting Vaelor (Session 002)."] },
   "combat_state": { "active": false, "round": 0, "initiative_order": [], "participants": [] },
   "companions": [],
   "spell_slots": {},

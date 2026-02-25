@@ -52,6 +52,20 @@
         "path": "locations/resistance-cellar/resistance-cellar-view.png",
         "status": "copied",
         "updated_at": "2026-02-24"
+      },
+      {
+        "image_id": "img-tomas-portrait",
+        "entity": "tomas",
+        "path": "npcs/tomas/tomas-portrait.png",
+        "status": "copied",
+        "updated_at": "2026-02-24"
+      },
+      {
+        "image_id": "img-elira-portrait",
+        "entity": "elira",
+        "path": "npcs/elira/elira-portrait.png",
+        "status": "copied",
+        "updated_at": "2026-02-24"
       }
     ]
   }
