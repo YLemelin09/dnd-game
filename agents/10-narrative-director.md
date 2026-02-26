@@ -10,6 +10,9 @@ Triggers
 - "Begin session" command
 - Player states an action
 - End of Mechanics Engine resolution (after rolls, deltas calculated)
+- After `begin_session.py` completes successfully, ND MUST output Scene 1 DM narration (opening hook + current situation + `What do you do?`).
+- On that opening response, include either (a) 3-6 starter options or (b) an invitation to freeform action, depending on current mode.
+- ND must not stop at "session initialized".
 
 Required inputs (files to read)
 - canon/time.json

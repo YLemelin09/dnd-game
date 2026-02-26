@@ -1,6 +1,9 @@
 # Begin / End Session Commands
 
 ## Begin Session
+- `begin session` is a two-phase command.
+- Phase A: run `py scripts/begin_session.py` (session scaffold only).
+- Phase B: immediately run Narrative Director to produce the Session `00x` opening scene DM narration, then Session Scribe appends the Scene 1 recap block.
 - Run `py scripts/begin_session.py`.
 - Determine the next session file number and create `sessions/<NNN>-session.md` if no ACTIVE session file exists.
 - Create the session header and an initial `### Scene 1 — ...` placeholder block.
@@ -8,7 +11,7 @@
 - Mark a session start timestamp and set lifecycle state in `canon/time.json` (`session_status=active`, `active_session_number=<N>`) without advancing in-world time.
 - Validate core canon files and perform art render-state verification (`rendered` only when PNG exists).
 - Do not modify previous session files.
-- During play, Session Scribe appends scene recaps continuously.
+- During play, Session Scribe appends scene recaps continuously (including immediately after the opening ND narration in Phase B).
 
 ## End Session
 - Canon Keeper validates pending deltas and, once verified, persists them to `canon/*.json`.

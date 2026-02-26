@@ -28,7 +28,7 @@
       "id": "img-tomas-portrait",
       "entity": "tomas",
       "path": "npcs/tomas/tomas-portrait.png",
-      "status": "copied",
+      "status": "rendered",
       "kind": "npc",
       "updated_at": "2026-02-24"
     },
@@ -36,7 +36,7 @@
       "id": "img-elira-portrait",
       "entity": "elira",
       "path": "npcs/elira/elira-portrait.png",
-      "status": "copied",
+      "status": "rendered",
       "kind": "npc",
       "updated_at": "2026-02-24"
     }

@@ -3,8 +3,9 @@
 This file lists the engine's top-level commands and their current script/entrypoint mappings.
 
 ## Command Map
-- `begin session` -> `py scripts/begin_session.py`
-  - Safely initializes a new ACTIVE session (no story/time advance).
+- `begin session` -> two-phase command
+  - Phase A: run `py scripts/begin_session.py` (scaffold only; no story/time advance).
+  - Phase B: immediately run Narrative Director to produce the opening Scene `00x` DM narration, then Session Scribe appends the Scene 1 recap.
 - `end session` -> `py scripts/end_session.py`
   - Finalizes the latest session, reconciles/appends summaries, snapshots, and updates indexes.
 - `art sync` -> `py scripts/art_sync.py`

@@ -12,6 +12,7 @@ Purpose
 
 Trigger
 - Every turn ends with a Scribe pass after Narrative Director output (and after mechanics resolution if a roll occurred).
+- After the ND opening DM output triggered by `begin session`, immediately append the Scene 1 recap block to the ACTIVE session file.
 
 Inputs (read)
 - `canon/time.json`

@@ -141,6 +141,126 @@ def append_narrative_closure(session_path: Path):
     return True
 
 
+def parse_session_scribe_scenes(session_text: str):
+    scenes = []
+    current = None
+
+    def finish_scene():
+        nonlocal current
+        if current is not None:
+            scenes.append(current)
+            current = None
+
+    for line in session_text.splitlines():
+        if re.match(r'^###\s+Scene\s+\d+\s+', line):
+            finish_scene()
+            m = re.match(r'^###\s+Scene\s+(\d+)\s+', line)
+            current = {
+                'scene_number': int(m.group(1)) if m else None,
+                'header': line.strip(),
+                'player_action': None,
+                'art_suggestions': None,
+                'art_reused': None,
+                'mechanical_deltas': None,
+                'canon_deltas': None,
+                'recap_bullets': [],
+            }
+            continue
+
+        if current is None:
+            continue
+
+        stripped = line.strip()
+        if stripped.startswith('## Narrative Closure') or stripped.startswith('## Session Ledger Summary'):
+            finish_scene()
+            continue
+        if stripped.startswith('Player action:'):
+            current['player_action'] = stripped.split(':', 1)[1].strip()
+        elif stripped.startswith('Art suggestions:'):
+            current['art_suggestions'] = stripped.split(':', 1)[1].strip()
+        elif stripped.startswith('Art reused:'):
+            current['art_reused'] = stripped.split(':', 1)[1].strip()
+        elif stripped.startswith('Mechanical deltas:'):
+            current['mechanical_deltas'] = stripped.split(':', 1)[1].strip()
+        elif stripped.startswith('Canon deltas to apply:'):
+            current['canon_deltas'] = stripped.split(':', 1)[1].strip()
+        elif stripped.startswith('- '):
+            current['recap_bullets'].append(stripped[2:].strip())
+
+    finish_scene()
+    return scenes
+
+
+def split_semicolon_items(value):
+    if not value:
+        return []
+    text = str(value).strip()
+    if not text or text.lower() == 'none':
+        return []
+    parts = []
+    buf = []
+    depth = 0
+    for ch in text:
+        if ch == '(':
+            depth += 1
+            buf.append(ch)
+            continue
+        if ch == ')':
+            if depth > 0:
+                depth -= 1
+            buf.append(ch)
+            continue
+        if ch == ';' and depth == 0:
+            part = ''.join(buf).strip()
+            if part:
+                parts.append(part)
+            buf = []
+            continue
+        buf.append(ch)
+    tail = ''.join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return parts
+
+
+def collect_canon_intents(scenes):
+    intents = {
+        'TIMELINE': [],
+        'THREAD+': [],
+        'THREAD~': [],
+        'THREAD-': [],
+        'WORLD': [],
+        'FACTION': [],
+        'BLOODLINE': [],
+    }
+    ordered_prefixes = ('THREAD+', 'THREAD~', 'THREAD-', 'TIMELINE', 'WORLD', 'FACTION', 'BLOODLINE')
+    for scene in scenes:
+        for item in split_semicolon_items(scene.get('canon_deltas')):
+            matched = False
+            for prefix in ordered_prefixes:
+                if item.startswith(prefix):
+                    payload = item[len(prefix):].strip()
+                    if payload:
+                        intents[prefix].append(payload)
+                    matched = True
+                    break
+            if not matched:
+                intents['TIMELINE'].append(item)
+    return intents
+
+
+def parse_session_number(session_path: Path):
+    m = re.match(r'^(\d+)-session\.md$', session_path.name)
+    return int(m.group(1)) if m else None
+
+
+def ensure_line_period(text):
+    s = str(text).strip()
+    if not s:
+        return s
+    return s if s.endswith(('.', '!', '?')) else (s + '.')
+
+
 def extract_deltas_from_session(session_text: str):
     # Look for `Ledger (Scene)` blocks and simple key: value patterns
     deltas = {}
@@ -205,18 +325,69 @@ def append_session_ledger_summary(session_path: Path, applied):
     return True
 
 
-def append_timeline_entry(session_path: Path):
+def append_timeline_entries_from_scribe(session_path: Path, scenes):
     tfile = CANON / 'timeline.md'
-    sess_name = session_path.name
-    text = session_path.read_text(encoding='utf-8')
-    # extract first non-empty paragraph as summary
-    paragraphs = [p.strip() for p in text.split('\n\n') if p.strip()]
-    summary = paragraphs[0][:200] if paragraphs else 'Session concluded.'
-    entry = f"\n- {datetime.now(timezone.utc).date().isoformat()}: {sess_name} — {summary}\n"
-    if not tfile.exists():
-        tfile.write_text('# Timeline\n' + entry, encoding='utf-8')
-    else:
-        tfile.write_text(tfile.read_text(encoding='utf-8') + entry, encoding='utf-8')
+    existing = tfile.read_text(encoding='utf-8') if tfile.exists() else '# Timeline\n'
+    session_num = parse_session_number(session_path)
+    date_str = datetime.now(timezone.utc).date().isoformat()
+    intents = collect_canon_intents(scenes)
+    added = 0
+
+    lines_to_add = []
+    for payload in intents.get('TIMELINE', []):
+        line = f"- {date_str}: {ensure_line_period(payload)}"
+        if session_num is not None and f"(Session {session_num:03d})" not in line:
+            line += f" (Session {session_num:03d})"
+        line += "\n"
+        if line.strip() not in existing:
+            lines_to_add.append(line)
+
+    if not lines_to_add and not intents.get('TIMELINE'):
+        last_scene = scenes[-1] if scenes else {}
+        fallback = last_scene.get('player_action') or 'Session concluded'
+        line = f"- {date_str}: {ensure_line_period(fallback)}"
+        if session_num is not None:
+            line += f" (Session {session_num:03d})"
+        line += "\n"
+        if line.strip() not in existing:
+            lines_to_add.append(line)
+
+    if lines_to_add:
+        existing = existing.rstrip() + "\n\n" + ''.join(lines_to_add)
+        tfile.write_text(existing, encoding='utf-8')
+        added = len(lines_to_add)
+    return added
+
+
+def apply_open_thread_intents_from_scribe(session_path: Path, scenes):
+    ofile = CANON / 'open-threads.md'
+    existing = ofile.read_text(encoding='utf-8') if ofile.exists() else '# Open Threads\n'
+    session_num = parse_session_number(session_path) or 0
+    intents = collect_canon_intents(scenes)
+
+    entries = []
+    entries.extend(intents.get('THREAD+', []))
+    entries.extend([f"Update: {x}" for x in intents.get('THREAD~', [])])
+    entries.extend([f"Resolved: {x}" for x in intents.get('THREAD-', [])])
+    if not entries:
+        return 0
+
+    section_header = f"## Session {session_num:03d} - Open Threads"
+    updated = existing
+    if section_header not in updated:
+        updated = updated.rstrip() + f"\n\n{section_header}\n\n"
+
+    added = 0
+    for entry in entries:
+        bullet = f"- {ensure_line_period(entry)}\n"
+        if bullet.strip() in updated:
+            continue
+        updated += bullet
+        added += 1
+
+    if added:
+        ofile.write_text(updated, encoding='utf-8')
+    return added
 
 
 def verify_integrity():
@@ -278,6 +449,7 @@ def main():
             print('Narrative closure already present.')
 
     text = session_path.read_text(encoding='utf-8')
+    scenes = parse_session_scribe_scenes(text)
     deltas = extract_deltas_from_session(text)
     applied = {} if args.dry_run else reconcile_character(deltas)
     if args.dry_run and deltas:
@@ -301,10 +473,14 @@ def main():
             print('Session ledger summary already present.')
 
     if args.dry_run:
-        print('Timeline: would append entry')
+        print('Timeline/Open Threads: would apply parsed scribe canon intents')
     else:
-        append_timeline_entry(session_path)
-        print('Timeline updated.')
+        timeline_added = append_timeline_entries_from_scribe(session_path, scenes)
+        thread_added = apply_open_thread_intents_from_scribe(session_path, scenes)
+        if timeline_added or thread_added:
+            print(f'Timeline/Open Threads updated (timeline +{timeline_added}, threads +{thread_added}).')
+        else:
+            print('Timeline/Open Threads already up to date (no new parsed intents).')
 
     problems = verify_integrity()
     if problems:

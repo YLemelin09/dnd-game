@@ -7,7 +7,7 @@
       "art": {
         "image_id": "img-elira-portrait",
         "path": "npcs/elira/elira-portrait.png",
-        "status": "copied"
+        "status": "rendered"
       }
     },
     {
@@ -37,7 +37,7 @@
       "art": {
         "image_id": "img-tomas-portrait",
         "path": "npcs/tomas/tomas-portrait.png",
-        "status": "copied"
+        "status": "rendered"
       }
     }
   ]
