@@ -435,6 +435,14 @@ def upsert_image_entry(index_path: Path, spec: ArtSpec, status: str, session: in
     write_json(index_path, data)
 
 
+def mirror_image_index_from_canon() -> None:
+    canon_index_path = ROOT / "canon" / "image-index.json"
+    mirror_index_path = ROOT / "images" / "image-index.json"
+    canon_data = load_json_with_trailing_tolerance(canon_index_path, {"images": []})
+    write_json(canon_index_path, canon_data)
+    write_json(mirror_index_path, canon_data)
+
+
 def update_canon_timeline(spec: ArtSpec, status: str, session: int | None) -> None:
     path = ROOT / "canon" / "timeline.md"
     if not path.exists():
@@ -498,7 +506,7 @@ def persist_art_metadata(spec: ArtSpec, status: str, session: int | None) -> Non
     update_entity_markdown(spec, status)
     ensure_index_art(spec, status)
     upsert_image_entry(ROOT / "canon" / "image-index.json", spec, status, session)
-    upsert_image_entry(ROOT / "images" / "image-index.json", spec, status, session)
+    mirror_image_index_from_canon()
     update_world_json(spec, status)
     update_canon_timeline(spec, status, session)
     update_open_threads(spec, status)

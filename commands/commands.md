@@ -8,12 +8,17 @@ This file lists the engine's top-level commands and their current script/entrypo
   - Phase B: immediately run Narrative Director to produce the opening Scene `00x` DM narration, then Session Scribe appends the Scene 1 recap.
 - `end session` -> `py scripts/end_session.py`
   - Finalizes the latest session, reconciles/appends summaries, snapshots, and updates indexes.
+- `art <entity>` -> `py scripts/art_copy.py --entity "<id>"`
+  - Runs only on explicit user request for that entity.
 - `art sync` -> `py scripts/art_sync.py`
   - Scans entity folders and marks art `rendered` when referenced PNG files exist.
 - `backfill art` -> `py scripts/backfill_art.py`
   - `py scripts/backfill_art.py --session N` (list-only default / dry-run style behavior; no changes)
   - `py scripts/backfill_art.py --session N --one` (copy one prompt to clipboard)
   - `py scripts/backfill_art.py --session N --all` (interactive confirm for each suggestion)
+- `checkpoint` / `apply` -> Canon Keeper checkpoint actions (doc-only; no standalone script yet)
+  - Apply queued deltas, update timeline/open threads, keep canon JSON valid.
+- `status` -> doc-only (read canon state; no standalone script)
 - `validate` -> `doc-only` (no `validate.py` script currently)
   - See `commands/validate.md` and `canon/validator.md`
 
@@ -24,7 +29,6 @@ This file lists the engine's top-level commands and their current script/entrypo
   - Refer to `canon/validator.md` reconcile procedure documentation.
 
 ## Other Top-Level Commands (Workflow/Agent Driven)
-- `status` -> no dedicated script listed here (read current canon state, e.g. `canon/character.json`, `canon/time.json`)
 - `level up` -> agent/workflow-driven (Character Builder), no standalone script listed here
 
 See detailed command docs in `commands/*`.

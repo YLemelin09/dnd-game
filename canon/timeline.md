@@ -27,5 +27,4 @@
 - 2026-02-24/25 (Session 002): Resistance planning shifts toward a split-cell strategy in principle: maintain Greyhaven whisper agents while a four-person road party (Vaelor, Garrik, Mirelle, Tomas) prepares a mixed-mission cover and possible southeast move. (Session 002)
 - 2026-02-25T04:09:04Z: Session 002 closed after planning the next phase; destination, code methods, and new identities remain unresolved. (Session 002)
 
-- 2026-02-26: 003-session.md — # Session 003: 2026-02-26T00:38:14Z
-Status: ACTIVE
+- Session 003 — Departed Greyhaven under missionary cover; began southeast road travel.

@@ -4,6 +4,8 @@
 - `begin session` is a two-phase command.
 - Phase A: run `py scripts/begin_session.py` (session scaffold only).
 - Phase B: immediately run Narrative Director to produce the Session `00x` opening scene DM narration, then Session Scribe appends the Scene 1 recap block.
+- `begin session` is not complete until the opening DM scene appears in chat (ND); file creation alone is insufficient.
+- Session Scribe must write Scene 1 immediately after that opening ND output.
 - Run `py scripts/begin_session.py`.
 - Determine the next session file number and create `sessions/<NNN>-session.md` if no ACTIVE session file exists.
 - Create the session header and an initial `### Scene 1 — ...` placeholder block.

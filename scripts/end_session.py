@@ -141,6 +141,22 @@ def append_narrative_closure(session_path: Path):
     return True
 
 
+def set_session_status_closed(session_path: Path):
+    text = session_path.read_text(encoding='utf-8')
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith('Status:'):
+            if line == 'Status: CLOSED':
+                return False
+            lines[i] = 'Status: CLOSED'
+            updated = '\n'.join(lines)
+            if text.endswith('\n'):
+                updated += '\n'
+            session_path.write_text(updated, encoding='utf-8')
+            return True
+    return False
+
+
 def parse_session_scribe_scenes(session_text: str):
     scenes = []
     current = None
@@ -447,6 +463,11 @@ def main():
             print('Narrative closure appended.')
         else:
             print('Narrative closure already present.')
+        status_updated = set_session_status_closed(session_path)
+        if status_updated:
+            print('Session status set to CLOSED.')
+        else:
+            print('Session status already CLOSED or missing.')
 
     text = session_path.read_text(encoding='utf-8')
     scenes = parse_session_scribe_scenes(text)

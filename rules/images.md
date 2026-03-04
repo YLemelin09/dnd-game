@@ -2,6 +2,11 @@
 
 Images are suggested in real time for asset-worthy recurring story assets and tactical encounter assets, but prompt copying is interrupt-driven and requires explicit user action.
 
+Index authority:
+- `canon/image-index.json` is the single source of truth for image index state.
+- `images/image-index.json` is a derived mirror generated from canon.
+- `art_sync.py` mirrors `canon/image-index.json` into `images/image-index.json`.
+
 ## Automatic Trigger Rules
 Create an art suggestion only when the asset is asset-worthy and missing (unless the user explicitly asks for art):
 - NPC: recurring/plot-relevant/companion/faction leader OR explicitly marked IMPORTANT

@@ -14,6 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTITY_DIRS = [ROOT / "npcs", ROOT / "locations", ROOT / "items"]
+CANON_IMAGE_INDEX = ROOT / "canon" / "image-index.json"
+MIRROR_IMAGE_INDEX = ROOT / "images" / "image-index.json"
 
 
 def update_art_section_if_rendered(path: Path) -> bool:
@@ -40,6 +42,14 @@ def update_art_section_if_rendered(path: Path) -> bool:
     return True
 
 
+def mirror_image_index_from_canon() -> bool:
+    if not CANON_IMAGE_INDEX.exists():
+        return False
+    MIRROR_IMAGE_INDEX.parent.mkdir(parents=True, exist_ok=True)
+    MIRROR_IMAGE_INDEX.write_text(CANON_IMAGE_INDEX.read_text(encoding="utf-8"), encoding="utf-8")
+    return True
+
+
 def main() -> None:
     changed = 0
     for folder in ENTITY_DIRS:
@@ -49,6 +59,7 @@ def main() -> None:
             if update_art_section_if_rendered(md_file):
                 changed += 1
                 print(f"Marked rendered: {md_file.relative_to(ROOT)}")
+    mirror_image_index_from_canon()
     print(f"Art synchronization complete. updated={changed}")
 
 
