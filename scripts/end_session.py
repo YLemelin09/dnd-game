@@ -2,6 +2,7 @@
 """
 End Session helper script - Session Finalization Protocol
 Performs append-only operations to finalize the latest session.
+Supports deferred logging mode, where the session file may stay sparse until close.
 Run from repo root: py scripts/end_session.py
 """
 from pathlib import Path
@@ -155,6 +156,33 @@ def set_session_status_closed(session_path: Path):
             session_path.write_text(updated, encoding='utf-8')
             return True
     return False
+
+
+def meaningful_dice_lines(dice_text: str):
+    lines = []
+    for line in dice_text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped == "# Dice Log":
+            continue
+        if stripped.startswith("(This file is a session scratchpad"):
+            continue
+        lines.append(stripped)
+    return lines
+
+
+def append_dice_appendix(session_path: Path, dice_text: str):
+    lines = meaningful_dice_lines(dice_text)
+    if not lines:
+        return False
+    text = session_path.read_text(encoding='utf-8')
+    if '## Dice Appendix' in text:
+        return False
+    appendix = ['\n## Dice Appendix\n\n']
+    appendix.extend(f'- {line}\n' for line in lines)
+    session_path.write_text(text.rstrip() + '\n\n' + ''.join(appendix), encoding='utf-8')
+    return True
 
 
 def parse_session_scribe_scenes(session_text: str):
@@ -455,14 +483,23 @@ def main():
     if args.dry_run:
         print('Mode: DRY RUN (no files will be written)')
 
+    dice_log = CANON / 'dice-log.md'
+    dice_text = dice_log.read_text(encoding='utf-8') if dice_log.exists() else ''
+
     if args.dry_run:
         print('Narrative closure:', 'would append' if '## Narrative Closure' not in session_path.read_text(encoding='utf-8') else 'already present')
+        print('Dice appendix:', 'would append' if meaningful_dice_lines(dice_text) else 'not needed')
     else:
         updated = append_narrative_closure(session_path)
         if updated:
             print('Narrative closure appended.')
         else:
             print('Narrative closure already present.')
+        dice_updated = append_dice_appendix(session_path, dice_text)
+        if dice_updated:
+            print('Dice appendix appended from scratchpad.')
+        else:
+            print('Dice appendix not needed or already present.')
         status_updated = set_session_status_closed(session_path)
         if status_updated:
             print('Session status set to CLOSED.')
@@ -471,6 +508,8 @@ def main():
 
     text = session_path.read_text(encoding='utf-8')
     scenes = parse_session_scribe_scenes(text)
+    if not scenes:
+        print('No scene recap blocks found; finalizing sparse session in deferred mode.')
     deltas = extract_deltas_from_session(text)
     applied = {} if args.dry_run else reconcile_character(deltas)
     if args.dry_run and deltas:
@@ -512,7 +551,6 @@ def main():
         print('Integrity verification passed.')
 
     # clear dice log scratchpad
-    dice_log = CANON / 'dice-log.md'
     if dice_log.exists():
         if args.dry_run:
             print('Dice log: would clear')

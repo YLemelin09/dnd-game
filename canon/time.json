@@ -3,16 +3,16 @@
   "current_hour": "00:00",
   "scene_counter": 0,
   "session_number": 3,
-  "active_session_number": null,
+  "active_session_number": 4,
   "last_finalized_session_number": 3,
-  "session_status": "closed",
-  "last_updated_utc": "2026-02-26T01:41:02Z",
+  "session_status": "active",
+  "last_updated_utc": "2026-03-08T01:00:40Z",
   "domain_turn": 0,
   "runtime": {
-    "active_session_number": null,
-    "active_session_file": "003-session.md",
-    "session_status": "closed",
-    "session_started_at": "2026-02-26T00:38:14Z",
-    "last_updated_utc": "2026-02-26T01:41:02Z"
+    "active_session_number": 4,
+    "active_session_file": "004-session.md",
+    "session_status": "active",
+    "session_started_at": "2026-03-08T01:00:40Z",
+    "last_updated_utc": "2026-03-08T01:00:40Z"
   }
 }

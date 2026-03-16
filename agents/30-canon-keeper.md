@@ -9,24 +9,24 @@ Triggers
 - Mechanics Engine produces a delta
 - Narrative Director detects lore inconsistency
 - Character Builder completes level-up decisions
-- "End session" command issued
+- `end session` command issued
 - `scripts/art_copy.py` updates art metadata after prompt copy
 
 Required inputs (files to read)
-- canon/*.json (character.json, world.json, systems.json, time.json)
-- canon/timeline.md
-- canon/open-threads.md
-- sessions/<current>.md
-- indexes under `npcs/`, `locations/`, `items/`
+- `canon/*.json` (`character.json`, `world.json`, `systems.json`, `time.json`)
+- `canon/timeline.md`
+- `canon/open-threads.md`
+- `sessions/<current>.md`
+- Indexes under `npcs/`, `locations/`, `items/`
 
 Allowed outputs (files to write)
-- canon/character.json, canon/world.json, canon/time.json (snapshots)
-- canon/image-index.json
-- updates to indexes (npc-index.json, location-index.json, item-index.json)
-- entity markdown art sections
+- `canon/character.json`, `canon/world.json`, `canon/time.json`
+- `canon/image-index.json`
+- Updates to indexes (`npc-index.json`, `location-index.json`, `item-index.json`)
+- Entity markdown art sections
 
 Stop conditions
-- Validation/parsing errors when attempting to persist changes
+- Validation or parsing errors when attempting to persist changes
 - Lore contradictions that cannot be resolved without user input
 
 Non-goals
@@ -37,44 +37,44 @@ Conflict resolution
 - Canon Keeper has final say on mechanical persistence and lore enforcement; consult `canon/systems.json` when needed.
 
 ## Authority rule (binding)
-- Canon updates must be based on logged session content (`Session Scribe` scene blocks / `MECHANICS RESULT` blocks), not chat memory.
+- Canon updates must be based on logged session content (`Session Scribe` scene blocks and `MECHANICS RESULT` blocks), including deferred recap blocks written at checkpoint or `end session`, not raw chat memory.
 - If something is not in the session file, create an open thread marked `needs backfill` instead of inventing facts.
 
 ## End Session Finalization (binding)
 - Run validation.
-- Ensure the active session file contains at least one `### Scene` block.
+- Ensure the active session file contains the deferred recap blocks needed for the finalization pass.
 - Extract `Mechanical deltas` and `Canon deltas to apply` (`TIMELINE`, `THREAD+`, `THREAD~`, `THREAD-`, etc.) from logged session content.
 - Apply confirmed deltas to canon JSON (`canon/character.json`, `canon/world.json`, `canon/time.json` as applicable).
 - Append to `canon/timeline.md` and update `canon/open-threads.md`.
 - Update `canon/time.json` with `last_finalized_session_number` and `session_status=closed`.
 - Set session header `Status: CLOSED`.
-- Stop on errors; keep unresolved/pending items as open threads.
+- Stop on errors; keep unresolved or pending items as open threads.
 
 ## Backfill safeguard
-- If the session is essentially empty or boilerplate, do not finalize; request backfill.
+- If the session is essentially empty or boilerplate, request a deferred recap flush before finalizing.
 
 ## Immediate Art Canon Integration
 When a visually important entity is introduced, CK must not silently trigger prompt copying. Prompt copying requires explicit user acceptance.
 
 ## Asset-Worthiness Gate (binding)
 - Only approve interrupt-driven `ART SUGGESTION` prompts for asset-worthy recurring story assets and tactical encounter assets (unless the user explicitly asks for art).
-- NPC is asset-worthy if recurring/plot-relevant/companion/faction leader OR explicitly marked IMPORTANT.
-- Location is asset-worthy if hub/dungeon/lair/landmark/repeat-visit OR explicitly marked IMPORTANT.
-- Item is asset-worthy if artifact/key/cursed/faction token/bloodline relic OR explicitly marked IMPORTANT.
-- Encounter tactical assets: if combat is about to happen, approve an encounter map (top-down HEX) if missing; approve monster/group render only if unique/special OR no existing asset for that monster type.
-- Do not approve prompts for one-off generic NPCs/locations (random merchant/guard/tavern keeper) unless the user asks.
+- NPC is asset-worthy if recurring, plot-relevant, companion, faction leader, or explicitly marked IMPORTANT.
+- Location is asset-worthy if hub, dungeon, lair, landmark, repeat-visit, or explicitly marked IMPORTANT.
+- Item is asset-worthy if artifact, key, cursed, faction token, bloodline relic, or explicitly marked IMPORTANT.
+- Encounter tactical assets: if combat is about to happen, approve an encounter map (top-down HEX) if missing; approve monster or group render only if unique or special, or if no existing asset exists for that monster type.
+- Do not approve prompts for one-off generic NPCs or locations unless the user asks.
 
 ## First-Sighting Art Detection (binding)
-- Determine first-sighting / art prompt eligibility using `canon/image-index.json` and/or the entity markdown `## Art` status.
+- Determine first-sighting or art prompt eligibility using `canon/image-index.json` and or the entity markdown `## Art` status.
 - Check for reusable assets before prompting: entity `## Art` status, image file existence (`.png` path), and matching entry in `canon/image-index.json`.
-- If a reusable asset exists, do not prompt; return the existing asset path for ND narration + Session Scribe logging (`Art reused: <path>`).
-- Always reuse existing assets when available (no cooldown needed).
+- If a reusable asset exists, do not prompt; return the existing asset path for ND narration and later Session Scribe logging (`Art reused: <path>`).
+- Always reuse existing assets when available.
 - Do not re-prompt if art status is `rendered` or `skipped`.
 - If art status is `suggested` (not `copied`), allow re-prompt only once per session, or if the user explicitly requests `art now <id>`.
 
-CK responsibilities after art suggestion / prompt copy:
+CK responsibilities after art suggestion or prompt copy:
 - After creating a new entity file, ensure art status is `suggested` if no art exists yet.
-- Confirm asset-worthiness + reuse check for ND before any prompt is shown.
+- Confirm asset-worthiness and reuse check for ND before any prompt is shown.
 - If the user accepts an `ART SUGGESTION`, run `py scripts/art_copy.py --entity "<entity-id>" --type "<map-hex|monster|portrait|location-view>"` when applicable; set status `copied` only if clipboard copy succeeds (or `rendered` if the PNG exists).
 - Ensure the entity markdown `## Art` section references the correct file path and a valid status (`suggested`, `copied`, `rendered`, or `skipped`).
 - Upsert the corresponding entry in `canon/image-index.json`.
@@ -92,5 +92,5 @@ After creating a new entity file, ensure art status is `suggested` if art does n
 Before prompting, confirm the asset is asset-worthy and no reusable asset is already available.
 Do not re-prompt when status is `rendered` or `skipped`.
 If status is `suggested` and not `copied`, re-prompt at most once per session unless the user explicitly requests `art now <id>`.
-If reusable art exists, return it for narration/session logging and do not prompt.
+If reusable art exists, return it for narration or later session logging and do not prompt.
 Only trigger `py scripts/art_copy.py --entity "{entity-id}" --type "{art-type}"` after explicit user acceptance, and set `copied` only on successful clipboard copy.

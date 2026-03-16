@@ -4,6 +4,7 @@ Begin Session helper script - safe session initialization.
 
 Behavior:
 - Creates the next `sessions/NNN-session.md` file (unless the latest session is already ACTIVE).
+- Creates a lean session scaffold for deferred logging mode; no scene placeholder is required.
 - Validates core canon files.
 - Synchronizes entity art statuses to `rendered` when PNG files exist.
 - Resets transient runtime files (`canon/dice-log.md`) and marks a session start timestamp in `canon/time.json`.
@@ -48,12 +49,6 @@ def write_text(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def append_text(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a", encoding="utf-8", newline="") as f:
-        f.write(text)
-
-
 def read_json(path: Path) -> dict[str, Any]:
     try:
         data = json.loads(read_text(path))
@@ -81,13 +76,13 @@ def validate_markdown_required(path: Path) -> str:
 
 def latest_session_file() -> tuple[int, Path] | None:
     latest: tuple[int, Path] | None = None
-    for p in sorted(SESSIONS.glob("*-session.md")):
-        m = SESSION_RE.match(p.name)
-        if not m:
+    for path in sorted(SESSIONS.glob("*-session.md")):
+        match = SESSION_RE.match(path.name)
+        if not match:
             continue
-        num = int(m.group("num"))
-        if latest is None or num > latest[0]:
-            latest = (num, p)
+        number = int(match.group("num"))
+        if latest is None or number > latest[0]:
+            latest = (number, path)
     return latest
 
 
@@ -111,41 +106,12 @@ def ensure_active_session_file() -> SessionSelection:
         content = (
             f"# Session {next_num:03d}: {now}\n"
             "Status: ACTIVE\n\n"
-            "---\n\n"
-            f"### Scene 1 — Session Start ({now})\n"
-            "- Session initialized.\n"
-            "- Awaiting first player action.\n"
-            "Entities touched: none\n"
-            "Dice: none\n"
-            "Mechanical deltas: none\n"
-            "Canon deltas to apply: none\n\n"
+            "---\n"
         )
         write_text(path, content)
         return SessionSelection(number=next_num, path=path, created=True, timestamp=now)
 
-    # If the file somehow exists already, do not overwrite it.
     return SessionSelection(number=next_num, path=path, created=False, timestamp=now)
-
-
-def ensure_initial_scene_placeholder(path: Path, timestamp: str) -> None:
-    """Ensure the active session file is not left empty of scene blocks."""
-    if not path.exists():
-        return
-    text = read_text(path)
-    if re.search(r"(?m)^###\s+Scene\s+\d+\s+—", text):
-        return
-    append_text(
-        path,
-        (
-            f"\n### Scene 1 — Session Start ({timestamp})\n"
-            "- Session initialized.\n"
-            "- Awaiting first player action.\n"
-            "Entities touched: none\n"
-            "Dice: none\n"
-            "Mechanical deltas: none\n"
-            "Canon deltas to apply: none\n"
-        ),
-    )
 
 
 def normalize_art_status(status: str) -> str:
@@ -167,30 +133,23 @@ def sync_entity_art_statuses() -> tuple[int, int]:
             continue
         for md in sorted(root.rglob("*.md")):
             text = read_text(md)
-            m_path = re.search(r"(?m)^Path:\s*(.+?)\s*$", text)
-            m_status = re.search(r"(?m)^Status:\s*(.+?)\s*$", text)
-            art_path = m_path.group(1).strip() if m_path else ""
-            status = normalize_art_status(m_status.group(1) if m_status else "missing")
+            match_path = re.search(r"(?m)^Path:\s*(.+?)\s*$", text)
+            match_status = re.search(r"(?m)^Status:\s*(.+?)\s*$", text)
+            art_path = match_path.group(1).strip() if match_path else ""
+            status = normalize_art_status(match_status.group(1) if match_status else "missing")
             png_exists = bool(art_path) and (ROOT / art_path).exists()
 
             new_status = status
             if png_exists and status != "rendered":
                 new_status = "rendered"
-            elif not png_exists:
-                if status == "rendered":
-                    # Do not silently downgrade rendered here; just count as missing.
-                    pass
-                elif status not in ALLOWED_ART_STATUSES or status == "missing":
-                    pass
 
-            if m_status and new_status != m_status.group(1).strip():
+            if match_status and new_status != match_status.group(1).strip():
                 text = re.sub(r"(?m)^Status:\s*.+?$", f"Status: {new_status}", text, count=1)
                 write_text(md, text)
                 if new_status == "rendered":
                     updated += 1
 
             if not png_exists:
-                # Count missing art for entities without a rendered file path on disk.
                 missing += 1
 
     return updated, missing
@@ -203,11 +162,11 @@ def update_index_statuses_from_files() -> None:
         ("locations/location-index.json", "locations"),
         ("items/item-index.json", "items"),
     ]:
-        p = ROOT / rel
-        if not p.exists():
+        path = ROOT / rel
+        if not path.exists():
             continue
         try:
-            data = json.loads(read_text(p))
+            data = json.loads(read_text(path))
         except Exception:
             continue
         changed = False
@@ -220,24 +179,24 @@ def update_index_statuses_from_files() -> None:
             art = row.get("art")
             if not isinstance(art, dict):
                 continue
-            path = art.get("path")
-            if not isinstance(path, str) or not path:
+            art_path = art.get("path")
+            if not isinstance(art_path, str) or not art_path:
                 continue
-            exists = (ROOT / path).exists()
+            exists = (ROOT / art_path).exists()
             current = normalize_art_status(str(art.get("status", "")))
             target = "rendered" if exists else current
             if current != target:
                 art["status"] = target
                 changed = True
         if changed:
-            write_json(p, data)
+            write_json(path, data)
 
     for rel in ["canon/image-index.json", "images/image-index.json"]:
-        p = ROOT / rel
-        if not p.exists():
+        path = ROOT / rel
+        if not path.exists():
             continue
         try:
-            data = json.loads(read_text(p))
+            data = json.loads(read_text(path))
         except Exception:
             continue
         changed = False
@@ -247,17 +206,17 @@ def update_index_statuses_from_files() -> None:
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            path = row.get("path")
-            if not isinstance(path, str) or not path:
+            art_path = row.get("path")
+            if not isinstance(art_path, str) or not art_path:
                 continue
-            exists = (ROOT / path).exists()
+            exists = (ROOT / art_path).exists()
             current = normalize_art_status(str(row.get("status", "")))
             target = "rendered" if exists else current
             if current != target:
                 row["status"] = target
                 changed = True
         if changed:
-            write_json(p, data)
+            write_json(path, data)
 
 
 def reset_dice_log() -> None:
@@ -265,13 +224,9 @@ def reset_dice_log() -> None:
 
 
 def mark_session_start(time_data: dict[str, Any], selection: SessionSelection) -> None:
-    # Top-level session semantics (authoritative lifecycle fields).
     if "last_finalized_session_number" not in time_data:
         legacy_num = time_data.get("session_number")
-        if isinstance(legacy_num, int):
-            time_data["last_finalized_session_number"] = legacy_num
-        else:
-            time_data["last_finalized_session_number"] = 0
+        time_data["last_finalized_session_number"] = legacy_num if isinstance(legacy_num, int) else 0
     time_data["active_session_number"] = selection.number
     time_data["session_status"] = "active"
     time_data["last_updated_utc"] = selection.timestamp
@@ -306,7 +261,6 @@ def validate_core_canon() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any
     open_threads = validate_markdown_required(CANON / "open-threads.md")
     timeline = validate_markdown_required(CANON / "timeline.md")
 
-    # Minimal shape checks for summary fields.
     if "level" not in char:
         raise SystemExit("canon/character.json missing required field: level")
     if "location" not in char:
@@ -316,12 +270,10 @@ def validate_core_canon() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any
 
 def main() -> None:
     char, world, time_data, open_threads, timeline = validate_core_canon()
-    _ = world, timeline  # validated, not otherwise needed here
+    _ = world, timeline
 
     selection = ensure_active_session_file()
-    ensure_initial_scene_placeholder(selection.path, selection.timestamp)
-
-    art_updated, missing_art = sync_entity_art_statuses()
+    _, missing_art = sync_entity_art_statuses()
     update_index_statuses_from_files()
 
     reset_dice_log()
